@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:text="${settings.restaurantName} + ' — Smart QR Menu'">Telugu Aromas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" th:href="@{/css/telugu-aromas.css}" />
+</head>
+<body class="pb-5">
+<nav class="navbar navbar-expand-lg border-bottom bg-white sticky-top">
+    <div class="container">
+        <a class="navbar-brand ta-brand" th:href="@{/menu(table=${table.tableNumber})}" th:text="${settings.restaurantName}">TELUGU AROMAS</a>
+        <div class="d-flex align-items-center gap-3">
+            <a class="nav-link" th:href="@{/admin/dashboard}">Admin</a>
+            <button type="button" class="btn btn-ta-primary btn-sm" data-bs-toggle="offcanvas" data-bs-target="#cartOffcanvas">
+                Cart (<span id="cart-count">0</span>)
+            </button>
+        </div>
+    </div>
+</nav>
+
+<main class="container py-3 py-md-4">
+    <input type="hidden" id="ta-active-table-number" th:value="${table.tableNumber}" />
+
+    <section class="ta-card p-3 p-md-4 mb-3">
+        <span class="text-muted small" th:text="${settings.outletName} + ' · ' + ${settings.openingHours}">Chintal Outlet</span>
+        <h1 class="h3 fw-bold mt-1 mb-1" th:text="'Welcome to ' + ${settings.restaurantName} + '!'">Welcome to Telugu Aromas!</h1>
+        <p class="fw-semibold text-danger mb-0" th:text="'Your Table: ' + ${table.tableCode}">Your Table: T-01</p>
+    </section>
+
+    <!-- Sticky Swiggy-style Search & Category Filter -->
+    <div class="ta-sticky-filter py-2 mb-3 border-bottom">
+        <form method="get" th:action="@{/menu}" class="row g-2 mb-2">
+            <input type="hidden" name="table" th:value="${table.tableNumber}" />
+            <div class="col-8 col-md-9">
+                <input type="search" name="q" class="form-control form-control-sm" placeholder="Search dosa, idly, biryani..." th:value="${searchQuery}" />
+            </div>
+            <div class="col-4 col-md-3 d-grid">
+                <button type="submit" class="btn btn-ta-primary btn-sm">Search</button>
+            </div>
+        </form>
+
+        <div class="d-flex gap-2 overflow-auto pb-1">
+            <a th:href="@{/menu(table=${table.tableNumber})}" class="btn btn-sm text-nowrap"
+               th:classappend="${selectedCategoryId == null} ? 'btn-ta-primary' : 'btn-outline-dark'">All</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/menu(table=${table.tableNumber}, categoryId=${cat.id})}"
+               th:text="${cat.name}"
+               class="btn btn-sm text-nowrap"
+               th:classappend="${selectedCategoryId == cat.id} ? 'btn-ta-primary' : 'btn-outline-dark'">Category</a>
+        </div>
+    </div>
+
+    <div class="row g-3 g-md-4">
+        <div class="col-12 col-md-6 col-lg-4" th:each="item : ${foodItems}">
+            <div class="ta-card h-100 p-3">
+                <!-- Swiggy-style horizontal row on mobile, stacked card on md+ -->
+                <div class="d-flex flex-row flex-md-column justify-content-between gap-3 h-100">
+                    <div class="flex-grow-1 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between small text-muted mb-1">
+                                <span th:text="${item.category.name} + ' · ' + ${item.prepTimeMinutes} + ' min'">Category</span>
+                                <span th:text="${item.available} ? 'Available' : 'Sold out'">Available</span>
+                            </div>
+                            <h2 class="h6 h5-md fw-bold mb-1">
+                                <a class="text-decoration-none text-dark" th:href="@{/food/{id}(id=${item.id}, table=${table.tableNumber})}" th:text="${item.name}">Dish Name</a>
+                            </h2>
+                            <div class="fw-bold mb-1"
+                                 th:with="singlePrice=${item.getPriceForPortion(T(com.teluguaromas.restaurant.model.PortionType).SINGLE)}"
+                                 th:text="${singlePrice != null} ? ('₹' + ${singlePrice}) : 'Price configurable'">₹100</div>
+                            <p class="small text-muted mb-1" th:text="${item.description}">Description</p>
+                        </div>
+                        <a class="small fw-semibold text-decoration-none" style="color: var(--ta-maroon);" th:href="@{/food/{id}(id=${item.id}, table=${table.tableNumber})}">View Nutrition &amp; Portions &rarr;</a>
+                    </div>
+
+                    <a class="flex-shrink-0 text-center text-decoration-none" th:href="@{/food/{id}(id=${item.id}, table=${table.tableNumber})}">
+                        <img th:if="${item.imagePath != null}" th:src="${item.imagePath}" th:alt="${item.name}" class="ta-mobile-thumb d-md-none" />
+                        <span class="btn btn-sm btn-outline-dark mt-2 d-block">View &amp; Order</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Dynamic Cart Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartOffcanvas">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title" th:text="'Order Summary — ' + ${table.tableCode}">Order Summary</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between">
+        <div>
+            <ul id="cart-items-list" class="list-group mb-3"></ul>
+            <p class="small text-muted mb-2">Estimated preparation time: <strong id="cart-prep">0 mins</strong>. Times may vary by kitchen load.</p>
+            <textarea id="customer-notes" class="form-control form-control-sm" rows="2" placeholder="Optional kitchen notes"></textarea>
+        </div>
+        <div class="border-top pt-3">
+            <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+                <span>Total</span>
+                <span id="cart-total">₹0.00</span>
+            </div>
+            <button id="place-order-btn" type="button" class="btn btn-ta-primary w-100" disabled>Place Order</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/cart.js}"></script>
+</body>
+</html>

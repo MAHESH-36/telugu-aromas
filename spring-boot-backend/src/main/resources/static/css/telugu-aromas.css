@@ -1,0 +1,53 @@
+:root {
+  --ta-maroon: #641E16;
+  --ta-cream: #FFF8ED;
+  --ta-gold: #D4A64A;
+  --ta-brown: #33231D;
+}
+
+body {
+  background-color: var(--ta-cream);
+  color: var(--ta-brown);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.ta-brand {
+  color: var(--ta-maroon);
+  font-family: Georgia, serif;
+  font-weight: 700;
+}
+
+.btn-ta-primary {
+  background-color: var(--ta-maroon);
+  border-color: var(--ta-maroon);
+  color: #FFFFFF;
+}
+
+.btn-ta-primary:hover {
+  background-color: #4A140E;
+  border-color: #4A140E;
+  color: #FFFFFF;
+}
+
+.ta-card {
+  border: 1px solid rgba(51, 35, 29, 0.12);
+  border-radius: 0.75rem;
+  background-color: #FFFFFF;
+}
+
+/* Swiggy-inspired horizontal compact dish row on mobile */
+.ta-mobile-thumb {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 0.75rem;
+  background-color: #F7EBDC;
+}
+
+.ta-sticky-filter {
+  position: sticky;
+  top: 56px;
+  z-index: 20;
+  background-color: rgba(255, 248, 237, 0.96);
+  backdrop-filter: blur(6px);
+}
